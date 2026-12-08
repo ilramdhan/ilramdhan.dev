@@ -154,7 +154,7 @@ export function buildDetailHtml(
   const props: SeoProps = {
     title: row.title,
     description: row.description || undefined,
-    image: row.images?.[0] || undefined,
+    eyebrow: kind === 'blog' ? t.nav.blog : t.nav.projects,
     type: 'article',
     jsonLd:
       kind === 'blog'

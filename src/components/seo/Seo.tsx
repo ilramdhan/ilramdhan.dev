@@ -62,13 +62,13 @@ function apply(head: HeadDescriptor) {
  */
 export function Seo(props: SeoProps) {
   const { pathname } = useLocation();
-  const { title, description, path, image, type, noindex } = props;
+  const { title, description, path, eyebrow, type, noindex } = props;
   const collector = useContext(HeadCollectorContext);
   collector?.(buildHead(props, pathname));
 
   useEffect(() => {
-    apply(buildHead({ title, description, path, image, type, noindex }, pathname));
-  }, [title, description, path, image, type, noindex, pathname]);
+    apply(buildHead({ title, description, path, eyebrow, type, noindex }, pathname));
+  }, [title, description, path, eyebrow, type, noindex, pathname]);
 
   useEffect(
     () => () => {

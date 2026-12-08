@@ -1,4 +1,3 @@
-import { absoluteUrl, siteConfig } from '../../config/site';
 import type { HeadDescriptor } from './seo-head';
 
 const escapeAttr = (value: string) =>
@@ -14,15 +13,14 @@ export function applyHeadToHtml(html: string, head: HeadDescriptor): string {
     .replace(/\s*<link rel="canonical"[^>]*>/g, '')
     .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
   const tags: string[] = [];
-  // Crawler-only extras (kept out of the client bundle): image alt, and size for the default 1200x630 image.
-  const image = head.meta.find(([, k]) => k === 'og:image')?.[2];
+  // Crawler-only extras (kept out of the client bundle): every og image is a 1200x630 PNG (api/og.ts, og.png).
   const extra: HeadDescriptor['meta'] = [
+    ['property', 'og:image:type', 'image/png'],
+    ['property', 'og:image:width', '1200'],
+    ['property', 'og:image:height', '630'],
     ['property', 'og:image:alt', head.title],
     ['name', 'twitter:image:alt', head.title],
   ];
-  if (image === absoluteUrl(siteConfig.ogDefaultImage)) {
-    extra.push(['property', 'og:image:width', '1200'], ['property', 'og:image:height', '630']);
-  }
   head = { ...head, meta: [...head.meta, ...extra] };
   for (const [attr, key, content] of head.meta) {
     const pattern = new RegExp(`\\s*<meta ${attr}="${key.replace(/[.:]/g, '\\$&')}"[^>]*>`, 'g');

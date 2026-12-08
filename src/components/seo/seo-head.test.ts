@@ -25,11 +25,18 @@ describe('buildHead', () => {
     expect(meta(head, 'og:url')).toBeUndefined();
   });
 
-  it('makes images absolute', () => {
-    expect(meta(buildHead({}, '/'), 'og:image')).toBe('https://ilramdhan.dev/og.png');
-    expect(meta(buildHead({ image: 'https://cdn.x/a.png' }, '/'), 'og:image')).toBe(
-      'https://cdn.x/a.png',
-    );
+  it('points og:image at the generated /api/og image', () => {
+    const og = (props: Parameters<typeof buildHead>[0]) => {
+      const head = buildHead(props, '/');
+      expect(meta(head, 'og:image:secure_url')).toBe(meta(head, 'og:image'));
+      expect(meta(head, 'twitter:image')).toBe(meta(head, 'og:image'));
+      const url = new URL(meta(head, 'og:image')!);
+      expect(url.origin + url.pathname).toBe('https://ilramdhan.dev/api/og');
+      return Object.fromEntries(url.searchParams);
+    };
+    expect(og({})).toEqual({ eyebrow: 'Web Developer', title: 'Ilham Ramadhan' });
+    expect(og({ title: 'About', description: 'D' })).toEqual({ eyebrow: 'About', title: 'D' });
+    expect(og({ title: 'A & B?', eyebrow: 'Blog' })).toEqual({ eyebrow: 'Blog', title: 'A & B?' });
   });
 });
 
@@ -61,7 +68,7 @@ describe('applyHeadToHtml', () => {
 });
 
 describe('og image + json-ld', () => {
-  it('declares size only for the default 1200x630 image, plus alt', () => {
+  it('declares type, 1200x630 size and alt for every og image', () => {
     const html = (props: Parameters<typeof buildHead>[0]) =>
       applyHeadToHtml('<html><head></head></html>', buildHead(props, '/about'));
     const d = html({ title: 'A' });
@@ -69,7 +76,8 @@ describe('og image + json-ld', () => {
     expect(d).toContain('og:image:height" content="630"');
     expect(d).toContain('og:image:alt" content="A | Ilham Ramadhan"');
     expect(d).toContain('twitter:image:alt" content="A | Ilham Ramadhan"');
-    expect(html({ image: '/x.png' })).not.toContain('og:image:width');
+    expect(d).toContain('og:image:type" content="image/png"');
+    expect(html({ title: 'B', eyebrow: 'Blog' })).toContain('og:image:width" content="1200"');
   });
 
   it('writes json-ld into prerendered html, replacing old blocks', () => {

@@ -20,7 +20,7 @@ export const siteConfig = {
     "Ilham Ramadhan's personal portfolio website showcasing projects, skills, and blog posts.",
   ogDescription:
     'Showcasing projects, skills, certifications, and blog posts on web development, design, and technology.',
-  /** Default Open Graph image, relative to the site root: 1200x630 (scripts/generate-og.mjs). */
+  /** No-JS fallback Open Graph image in index.html: 1200x630 (scripts/generate-og.mjs). Pages use ogImageUrl. */
   ogDefaultImage: '/og.png',
   githubUsername: 'ilramdhan',
   /** Source repository; the footer version links to its GitHub Releases. */
@@ -42,3 +42,7 @@ export type SiteConfig = typeof siteConfig;
 
 /** Absolute URL for a site-relative path. */
 export const absoluteUrl = (path = '/') => new URL(path, siteConfig.url).toString();
+
+/** Per-page 1200x630 PNG from api/og.ts; the params are the content, so the URL is cache-safe. */
+export const ogImageUrl = (p: { title: string; eyebrow: string }) =>
+  absoluteUrl(`/api/og?${new URLSearchParams(p)}`);
