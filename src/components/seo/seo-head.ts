@@ -1,5 +1,5 @@
 // Relative on purpose: also bundled into the Vercel function (api/), which ignores tsconfig paths.
-import { absoluteUrl, siteConfig } from '../../config/site';
+import { absoluteUrl, ogImageUrl, siteConfig } from '../../config/site';
 import { alternatesFor, OG_LOCALE, splitLocale } from '../../i18n/locale';
 
 export type JsonLdNode = Record<string, unknown>;
@@ -10,8 +10,11 @@ export interface SeoProps {
   description?: string;
   /** Site-relative path used for the canonical URL. Defaults to the current location. */
   path?: string;
-  /** Social image: absolute URL or site-relative path. */
-  image?: string;
+  /**
+   * Small label above the title on the generated og image (api/og.ts), e.g. "Blog". When set,
+   * the image shows `title`; otherwise it shows the page title as eyebrow over the description.
+   */
+  eyebrow?: string;
   /** Open Graph type. */
   type?: 'website' | 'article';
   /** Adds `noindex` and drops the canonical (login, admin, 404). */
@@ -43,7 +46,13 @@ export function buildHead(props: SeoProps, pathname: string): HeadDescriptor {
   const title = props.title ? `${props.title} | ${siteConfig.name}` : siteConfig.title;
   const description = props.description || siteConfig.metaDescription;
   const canonical = props.noindex ? null : absoluteUrl(props.path ?? pathname);
-  const image = absoluteUrl(props.image || siteConfig.ogDefaultImage);
+  const image = ogImageUrl(
+    props.eyebrow
+      ? { eyebrow: props.eyebrow, title: props.title || siteConfig.name }
+      : props.title
+        ? { eyebrow: props.title, title: description }
+        : { eyebrow: siteConfig.jobTitle, title: siteConfig.name },
+  );
   const meta: HeadDescriptor['meta'] = [
     ['name', 'robots', props.noindex ? 'noindex, nofollow' : 'index, follow'],
     ['name', 'description', description],
@@ -52,6 +61,7 @@ export function buildHead(props: SeoProps, pathname: string): HeadDescriptor {
     ['property', 'og:title', title],
     ['property', 'og:description', description],
     ['property', 'og:image', image],
+    ['property', 'og:image:secure_url', image],
     ['property', 'og:site_name', siteConfig.name],
     ['name', 'twitter:card', 'summary_large_image'],
     ['name', 'twitter:title', title],

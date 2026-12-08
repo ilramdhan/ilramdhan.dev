@@ -261,17 +261,22 @@ test('sitemap lists both locales with alternates, no admin/login/dev routes; rob
   expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });
 
-test('og image is 1200x630 with alt, og:locale + alternate match the page locale', async ({
+test('og image is a 1200x630 PNG with alt, og:locale + alternate match the page locale', async ({
   page,
   request,
 }) => {
-  for (const [path, locale, alt] of [
-    ['/about', 'en_US', 'id_ID'],
-    ['/id/about', 'id_ID', 'en_US'],
+  for (const [path, locale, alt, eyebrow] of [
+    ['/about', 'en_US', 'id_ID', 'About'],
+    ['/id/about', 'id_ID', 'en_US', 'Tentang'],
   ] as const) {
     await page.goto(path);
     const content = (sel: string) => page.locator(sel).getAttribute('content');
-    expect(await content('meta[property="og:image"]')).toBe(`${SITE}/og.png`);
+    const image = new URL((await content('meta[property="og:image"]'))!);
+    expect(`${image.origin}${image.pathname}`).toBe(`${SITE}/api/og`);
+    expect(image.searchParams.get('eyebrow')).toBe(eyebrow);
+    expect(await content('meta[property="og:image:secure_url"]')).toBe(image.href);
+    expect(await content('meta[name="twitter:image"]')).toBe(image.href);
+    expect(await content('meta[property="og:image:type"]')).toBe('image/png');
     expect(await content('meta[property="og:image:width"]')).toBe('1200');
     expect(await content('meta[property="og:image:height"]')).toBe('630');
     expect(await content('meta[property="og:image:alt"]')).toBeTruthy();

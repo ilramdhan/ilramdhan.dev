@@ -91,7 +91,7 @@ export default function ProjectDetailPage() {
       <Seo
         title={project.title}
         description={project.short_description || undefined}
-        image={project.images?.[0] || undefined}
+        eyebrow={t.nav.projects}
         type="article"
         // Prerender only: crawlers read the static HTML, so the builders stay out of the client bundle.
         jsonLd={

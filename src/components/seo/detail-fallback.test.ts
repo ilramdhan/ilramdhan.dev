@@ -24,7 +24,10 @@ describe('buildDetailHtml', () => {
     expect(html).toContain('<title>My post | Ilham Ramadhan</title>');
     expect(html).toContain('<meta name="description" content="An excerpt" />');
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="og:image" content="https://cdn.x/cover.png" />');
+    // The generated text card, never the (WebP, arbitrary-size) cover upload.
+    expect(html).toContain(
+      '<meta property="og:image" content="https://ilramdhan.dev/api/og?eyebrow=Blog&amp;title=My+post" />',
+    );
     expect(html).toContain('<link rel="canonical" href="https://ilramdhan.dev/blog/my-post" />');
     expect(html?.match(/property="og:title"/g)).toHaveLength(1);
     expect(html).toContain('<div id="root"></div>');
@@ -37,7 +40,9 @@ describe('buildDetailHtml', () => {
       images: [],
     });
     expect(html).toContain('<link rel="canonical" href="https://ilramdhan.dev/projects/app" />');
-    expect(html).toContain('<meta property="og:image" content="https://ilramdhan.dev/og.png" />');
+    expect(html).toContain(
+      '<meta property="og:image" content="https://ilramdhan.dev/api/og?eyebrow=Projects&amp;title=App" />',
+    );
     expect(html).toContain(`<meta name="description" content="${siteConfig.metaDescription}" />`);
   });
 

@@ -162,7 +162,7 @@ export default function BlogDetailPage() {
       <Seo
         title={blog.title}
         description={blog.excerpt || undefined}
-        image={blog.images?.[0] || undefined}
+        eyebrow={t.nav.blog}
         type="article"
         // Prerender only: crawlers read the static HTML, so the builders stay out of the client bundle.
         jsonLd={
